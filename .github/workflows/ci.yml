@@ -3,22 +3,22 @@ on: [push, pull_request]
 
 jobs:
   test:
-    name: test (python ${{ matrix.python }})
+    name: build and test (C++ libraries)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build nlohmann-json3-dev
+      - name: Configure (without the Qt app)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGAIA_BUILD_APP=OFF
+      - name: Build
+        run: cmake --build build
+      - name: Golden tests against the Python reference, cell tests against the recorded PyBaMM traces
+        run: ctest --test-dir build --output-on-failure
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
-          cache: pip
-      - run: pip install -e .[dev] git+https://github.com/Alifizz01/XiLoop
-      - run: pytest -q
-      - name: SOC accuracy against PyBaMM truth
+          python-version: "3.12"
+      - name: Reference data is complete and the stated fit errors hold
         run: |
-          for chem in NMC LFP NCA; do gaia benchmark --chemistry $chem; done | tee -a $GITHUB_STEP_SUMMARY
-      - name: Pack demo (trip and reset)
-        run: python examples/bms_pack_demo.py
+          pip install numpy pytest
+          pytest -q tests/test_reference.py

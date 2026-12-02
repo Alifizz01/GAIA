@@ -1,25 +1,21 @@
-<div align="center">
+<p align="center"><img src="assets/mark.svg" alt="" width="84"></p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo.svg" alt="GAIA" width="300">
-</picture>
+# GAIA
 
-**A battery management system simulator: PyBaMM electrochemistry for the cells, a real BMS on top
-(SOC estimation, protection, balancing, contactors), and a desktop studio to watch it work.**
+**A battery management system simulator, as a compiled C++ program: a simulated pack, a real BMS
+on top (SOC estimation, protection, balancing, contactors), fault injection, and a desktop studio
+to watch it work.**
 
 [![ci](https://github.com/Alifizz01/GAIA/actions/workflows/ci.yml/badge.svg)](https://github.com/Alifizz01/GAIA/actions/workflows/ci.yml)
-![python](https://img.shields.io/badge/python-3.9–3.12-0E7C66)
-![pybamm](https://img.shields.io/badge/PyBaMM-23.1%2B%20(tested%2026.9)-2F6FDE)
-![matlab](https://img.shields.io/badge/MATLAB%20%2F%20Simulink-bridge-B8642A)
-![license](https://img.shields.io/badge/license-MIT-5D6B64)
 
-<img src="assets/studio_short.gif" alt="GAIA Studio: an internal short drains cell 4 while the BMS bleeds the healthy cells to follow it" width="900">
+![GAIA Studio: a 12 cell pack at 1C, the BMS and its three functions](docs/img/studio_system.png)
 
-<sub>An internal short drains cell 4 on its own. The BMS sees it only as an imbalance and bleeds the eleven healthy cells
-down to match: the reason internal shorts are dangerous to miss.</sub>
+Every view of the program, each one a screenshot it made itself: [docs/GALLERY.md](docs/GALLERY.md).
 
-</div>
+GAIA is a set of C++17 libraries (cells, pack, SOC estimators, protection, balancing, BMS
+controller, simulation engine) and **GAIA Studio**, a Qt 6 desktop program on top of them. It was
+first written in Python around PyBaMM, with a browser front end. That version is kept in
+[`archive/`](archive) as the reference the C++ is tested against.
 
 ---
 
@@ -30,11 +26,10 @@ when to open the contactor. Developing and validating that logic runs into the s
 
 | # | Problem | What it costs | How GAIA approaches it |
 |---|---|---|---|
-| 1 | **Real cells are slow to test against.** A single 1C cycle takes about two hours; an ageing or temperature study takes weeks. | Algorithm iterations are paced by the battery, not the engineer. | Packs run in **simulated time**: an hour of battery in a few seconds of CPU, deterministic and repeatable. |
-| 2 | **The interesting cases are destructive.** Over-temperature, internal shorts and over-discharge can't be provoked on a bench without risking the cell, the rig or the lab. | Fault handling is the least tested part of most BMS code. | **Fault injection** on any cell (overheat, internal short, capacity fade) against a BMS whose protections really open the contactors, latch, and refuse to reset while the condition is still present. |
-| 3 | **Toy battery models hide the physics.** A linear voltage curve has no rate-dependent polarisation and no chemistry-specific OCV. | Algorithms tuned on toy models break on real cells, and LFP's flat plateau defeats voltage-based SOC. | Cells come from **PyBaMM's electrochemical models** (SPM, SPMe, DFN) with published parameter sets; the real-time pack uses OCV tables generated from those same models. |
-| 4 | **"Is my SOC estimator any good?" is rarely measured honestly.** Filters are usually tested against the same model they contain. | Optimistic accuracy claims that collapse on hardware. | A **benchmark against electrochemical truth**: a PyBaMM cell, noisy and biased sensors, a 20 % wrong starting SOC, and estimators that do not share the truth model. |
-| 5 | **The BMS lives apart from the rest of the toolchain.** | Control engineers in Simulink, test engineers in Python, nobody sees the same pack. | One engine behind **GAIA Studio**, a **REST API**, a **MATLAB class and Simulink block**, and a **XiLoop plant** for closed-loop requirement testing. |
+| 1 | **Real cells are slow to test against.** A single 1C cycle takes about two hours; an ageing or temperature study takes weeks. | Algorithm iterations are paced by the battery, not the engineer. | Packs run in **simulated time**. One engine step of a 12 cell pack takes about 6 microseconds, so an hour of battery passes in well under a second, deterministic and repeatable. |
+| 2 | **The interesting cases are destructive.** Over-temperature, internal shorts and over-discharge cannot be provoked on a bench without risking the cell, the rig or the lab. | Fault handling is the least tested part of most BMS code. | **Fault injection** on any cell (overheat, internal short, capacity fade) against a BMS whose protections really open the contactors, latch, and refuse to reset while the condition is still present. |
+| 3 | **Toy battery models hide the physics.** A linear voltage curve has no rate-dependent polarisation and no chemistry-specific OCV. | Algorithms tuned on toy models break on real cells, and LFP's flat plateau defeats voltage-based SOC. | The OCV tables come from **PyBaMM electrochemistry**, and a small equivalent-circuit cell is fitted to it with the fit error stated per trace. The PyBaMM runs themselves ship as recorded reference traces. |
+| 4 | **"Is my SOC estimator any good?" is rarely measured honestly.** Filters are usually tested against the same model they contain. | Optimistic accuracy claims that collapse on hardware. | A **benchmark against recorded electrochemical truth**: a PyBaMM cell, noisy and biased sensors, a 20 % wrong starting SOC, and estimators that know only an OCV table and one resistance. |
 
 **Who it is for:** BMS and battery engineers prototyping algorithms, students learning how a BMS
 works, and anyone who needs realistic Li-ion behaviour without lab hardware.
@@ -43,25 +38,40 @@ works, and anyone who needs realistic Li-ion behaviour without lab hardware.
 
 ## GAIA Studio
 
-A native desktop window (`gaia studio`) around the local REST API, with three workspaces.
+One window, laid out like the engineering tools it sits next to: a toolstrip on top, the model
+as a tree on the left, the work area in the centre, a property inspector on the right, scopes
+and a diagnostic log below.
 
-<img src="assets/studio_system.png" alt="System view: charger, contactors, pack with BMS, inverter and motor, with current flowing" width="900">
+**System.** The pack in its loop as a block diagram: load or charger, contactors, the series
+string, and the BMS with its three functions (SOC estimator, protection, balancing). A block
+exists only if the engine has that object, and every wire carries a live quantity with its unit.
+The load is a manual current, a pulsed profile or a synthetic drive cycle with regenerative
+braking. The profiles are test inputs, not a standard cycle.
 
-**System view.** The pack in its circuit: charger, charge and discharge contactors, the series string
-with its BMS board and sense wires, inverter and motor. Everything drawn is read from the model: the
-contactors open and close with the BMS, current moves at a speed set by the measured pack current and
-in its real direction (discharge, charge, or regenerative braking), each cell is filled to its true SOC
-with the BMS estimate as a tick, and coloured by its temperature. **Conditions** set what the pack lives
-through: ambient temperature, and a manual, pulsed or synthetic drive-cycle load. The profiles are test
-inputs, not a standard cycle; above the BMS limits (100 A discharge, 50 A charge) they trip it, which is
-the protection doing its job.
+![Drive cycle load with regenerative braking](docs/img/studio_drive.png)
+
+**Pack.** One row per cell: voltage, true SOC as a bar with the BMS estimate as a tick,
+temperature, whether the cell is bleeding for balance, whether it leaks.
 
 | | |
 |---|---|
-| ![Pack under 1C discharge with balancing](assets/studio_pack.png) | ![Over-temperature trip: emergency, contactors open, reset refused](assets/studio_trip.png) |
-| **Pack.** Every cell drawn as a gauge filled to its true SOC and coloured by its temperature; BAL marks cells bleeding for balance. Status strip with BMS state, contactors, SOC estimate vs truth, energy. | **Fault injection.** Cell 7 overheats during a 1C discharge: the BMS goes to emergency, both contactors open while 50 A is still requested, and a reset is refused until the cell cools. |
-| ![Cell lab: NMC, LFP and NCA discharge curves](assets/studio_cell.png) | ![SOC lab: three estimators against PyBaMM truth](assets/studio_soc.png) |
-| **Cell lab.** PyBaMM SPM / SPMe / DFN at any C-rate, isothermal or with a lumped thermal model, runs overlaid for comparison. | **SOC lab.** Coulomb counting, EKF and adaptive EKF against an electrochemical cell, with your choice of starting error and sensor quality. |
+| ![Over-temperature trip](docs/img/studio_trip.png) | ![Internal short on one cell](docs/img/studio_short.png) |
+| **Fault injection.** Cell 7 overheats during a 1C discharge: the BMS goes to emergency and both contactors open while 50 A is still requested. A reset is refused until the cell cools. | **Internal short.** Cell 4 drains on its own with the pack at rest. The BMS sees it only as an imbalance and bleeds the healthy cells down to follow it: the reason internal shorts are dangerous to miss. |
+
+**Cell Lab.** One cell at any C-rate, discharge or charge, isothermal or with a lumped thermal
+model. The cell is the fitted equivalent circuit. Where a PyBaMM run was recorded for the same
+case, it is drawn dashed in the same colour and the difference is stated in millivolts.
+
+| | |
+|---|---|
+| ![NMC at 0.5C, 1C and 2C against the recorded PyBaMM reference](docs/img/cell_lab_rates.png) | ![NMC, LFP and NCA at 1C against depth of discharge](docs/img/cell_lab_chemistries.png) |
+| **Current matters.** More current, more polarisation, lower voltage at the same charge delivered. | **Chemistry matters.** LFP's flat plateau near 3.3 V, NCA's steep knee near empty, NMC's gradual slope. |
+
+**SOC Lab.** Coulomb counting, a Kalman filter and an adaptive EKF against a recorded PyBaMM
+cell, with your choice of starting error, sensor noise, current-sensor offset and the resistance
+the filters assume.
+
+![SOC lab: three estimators against recorded PyBaMM truth, NMC](docs/img/soc_lab_nmc.png)
 
 ---
 
@@ -69,197 +79,189 @@ the protection doing its job.
 
 ### SOC estimation against electrochemical truth
 
-<img src="assets/soc_accuracy.png" alt="SOC estimators against PyBaMM truth" width="760">
+45 minutes of pulsed, drive-like load (0 to 2C) on a recorded PyBaMM SPMe cell. The BMS starts
+**20 % wrong**, voltage noise is 5 mV, current noise 2 % of C, and the current sensor reads 1 % of
+C high. RMS error after a 10 minute settling window, in % SOC:
 
-45 minutes of pulsed, drive-like load (0 to 2C) on a PyBaMM SPMe cell. The BMS starts **20 % wrong**,
-voltage noise is 5 mV, current noise 2 % of C, and the current sensor reads 1 % of C high.
-RMS error after a 10 minute settling window (`gaia benchmark`, pinned by the test suite):
+| Cell | Coulomb counting | Kalman filter, generic resistance | Adaptive EKF, generic resistance | Kalman filter, datasheet resistance | Adaptive EKF, datasheet resistance |
+|---|---|---|---|---|---|
+| NMC (Chen2020, 5 Ah) | 21.37 | 14.42 | 14.08 | 5.32 | 5.45 |
+| LFP (Prada2013, 2.3 Ah) | 21.38 | 8.42 | 5.93 | 6.77 | 5.87 |
+| NCA (Kim2011, 0.43 Ah) | 21.36 | 7.41 | 6.03 | 2.30 | 2.29 |
 
-| Chemistry | Coulomb counting | EKF | Adaptive EKF |
-|---|---|---|---|
-| NMC | 21.4 % | 1.6 % | **1.5 %** |
-| LFP | 21.4 % | 2.3 % | **2.2 %** |
-| NCA | 21.4 % | 7.4 % | **6.0 %** |
+Regenerate the table with `test_cell --table`. These numbers use the sensor noise recorded with
+the reference. The Studio draws its own noise from a seed, so its numbers differ in the second
+decimal (5.33 and 5.47 for NMC in the screenshot above).
 
-Coulomb counting never recovers from a wrong start. The Kalman filters do, using only the chemistry's
-OCV curve and a guessed resistance. NCA is hardest here because its strong polarisation is what the
-filters' simple resistance model misses most; the adaptive filter's noise estimate is what narrows the gap.
+Three things this table says:
 
-### Cell physics
+- **Coulomb counting never recovers from a wrong start.** It has no way to.
+- **The resistance the filter assumes matters more than the filter.** "Generic" is the filter's
+  built-in guess of `0.06 / capacity` ohm: 2.4 times too low for the NMC cell and 3.5 times too
+  high for the NCA cell. "Datasheet" is the cell's 10 second DC resistance at 50 % SOC (28.5, 23.8
+  and 40.3 mOhm), a number a BMS engineer normally has. With it the NMC error falls from 14 % to
+  5 % and the NCA error from 7 % to 2 %.
+- **LFP stays hard.** On its flat plateau a voltage measurement says almost nothing about SOC,
+  so the filters cannot correct there: after 45 minutes the LFP estimate is still about 15 % off,
+  with either resistance. That is physics, not a tuning problem, and it is why LFP packs rely on
+  rest periods and full-charge resets.
 
-| Chemistry matters | Current matters |
-|---|---|
-| ![1C discharge for NMC, LFP and NCA](assets/discharge_chemistries.png) | ![NMC discharge at 0.5C, 1C and 2C](assets/rate_capability.png) |
-| LFP's flat plateau, NCA's steep knee near empty, NMC's gradual slope. | More current, more polarisation, lower voltage at the same charge delivered. |
+The filters do not share the truth model. They know the chemistry's OCV table and one resistance;
+the truth is a recorded PyBaMM run.
+
+### The cell model against PyBaMM
+
+The Cell Lab cell is an equivalent circuit (OCV table, SOC-dependent series resistance, two RC
+pairs, one diffusion-lag state, a lumped thermal node) fitted to PyBaMM SPMe runs. RMS voltage
+error over 10 to 100 % SOC, with the maximum in brackets, in mV:
+
+| Trace | Role | NMC | LFP | NCA |
+|---|---|---|---|---|
+| 0.5C discharge | fitted | 8.8 (35) | 8.2 (50) | 1.0 (4) |
+| 1C discharge | fitted | 8.8 (37) | 9.4 (48) | 0.8 (8) |
+| 2C discharge | fitted | 6.9 (21) | 7.0 (59) | 1.4 (15) |
+| 1C pulses with rests | fitted | 10.9 (39) | 14.0 (91) | 1.3 (9) |
+| benchmark load profile | never seen by the fit | 23.3 (95) | 14.1 (78) | 2.1 (13) |
+| 0.5C charge | never seen by the fit | 36.4 (50) | 67.5 (260) | 1.5 (9) |
+| 2C discharge with self-heating | voltage never seen by the fit | 60.1 (81) | no thermal data | 1.3 (15) |
+
+Where it is weak, and why: the resistances are fitted to discharge only, so **charging** is off
+(LFP by 260 mV near full). They do not depend on temperature, so the **NMC cell at 2C with
+self-heating**, which warms by about 40 K in PyBaMM, is 60 mV off. The numbers come from
+[`data/ecm/fit_report.json`](data/ecm/fit_report.json), written by
+[`reference/fit_ecm.py`](reference/fit_ecm.py), and the C++ test reproduces each of them.
 
 ### BMS behaviour, verified
 
-Every row is an automated test in [`tests/test_bms_engine.py`](tests/test_bms_engine.py):
+Every row is a check in [`tests/cpp/test_sim.cpp`](tests/cpp/test_sim.cpp):
 
 | Situation | What the BMS does |
 |---|---|
 | 30 min at 1C | SOC drops exactly 50 %; the estimate stays within 1 %; energy counted |
 | Discharge requested without permission | No current flows: the contactor stays open |
 | 150 A discharge / 80 A charge | Over-current alarm, contactor opens, state latches to FAULT |
-| 0 → 95 A load step | **Not** a short circuit (the rise rate uses the real time step) |
-| One cell at 65 °C | Emergency stop; reset refused while hot, accepted after it cools |
+| 0 to 95 A load step | **Not** a short circuit (the rise rate uses the real time step) |
+| One cell at 65 degC | Emergency stop; reset refused while hot, accepted after it cools |
 | Discharging past empty / charging past full | Under-voltage / over-voltage trip |
 | 3 % SOC spread at rest | Passive balancing bleeds the high cells towards the lowest |
 | Internal short on one cell | That cell drains on its own and shows up as imbalance |
-| SOC estimate starts 20 % wrong | AEKF converges within 2 %; Coulomb counting stays wrong |
+| SOC estimate starts 20 % wrong | The adaptive EKF converges within 2 %; Coulomb counting stays wrong |
 
 ---
 
-## Use it from MATLAB and Simulink
+## What changed from the Python version
 
-GAIA runs inside MATLAB through MATLAB's built-in Python interface: no server, and the same engine as
-Studio. See [`matlab/README.md`](matlab/README.md).
+**The chemistries are now what their labels say.** The Python version took the first PyBaMM
+parameter set that loaded for a label. For "NMC" that was Ai2020 and for "LFP" it was
+Marquis2019, and both of those are LiCoO2 cells: the old "LFP" OCV table ran from 3.47 V to
+3.85 V. The data in this version comes from Chen2020 (NMC, LG M50), Prada2013 (LFP) and
+NCA_Kim2011 (NCA). The SOC accuracy numbers published before (1.6 %, 2.3 %, 7.4 % for the Kalman
+filter) were measured on the mislabelled cells and are replaced by the table above.
 
-```matlab
-gaia_setup('C:\path\to\.venv\Scripts\python.exe')   % once per session (Python 3.9-3.12 with GAIA installed)
-pack = GaiaPack(12, "NMC", 50, 80);                 % 12s NMC pack, 50 Ah cells, 80 % SOC
-pack.setCurrent(50);                                % A, positive = discharge
-T = pack.runFor(1800);                              % table: time_s, pack_voltage_V, soc_estimated_pct, ...
-pack.injectFault(5, "overheat");                    % overheat | short | fade | heal
-```
+**PyBaMM is no longer run by the program.** It cannot be compiled into C++. Its role is now a
+recorded reference: [`reference/make_reference.py`](reference/make_reference.py) runs PyBaMM
+26.9 and writes the traces in [`data/reference`](data/reference); the program replays them and
+fits its own small cell to them.
 
-For Simulink, `GaiaBMS` is a `MATLAB System` block (requested current in; voltage, actual current,
-SOC estimate, true SOC, hottest cell, BMS state and fault flag out), and
-`build_gaia_simulink_demo` builds a ready-to-run model around it. Replace its load profile with your
-own charger or traction controller to close the loop.
-
-| The generated model | 45 minutes of a 0 to 1.5C drive profile |
-|---|---|
-| ![GaiaBMS block in Simulink](assets/matlab_simulink_model.png) | ![Simulink result: SOC, voltage and current, hottest cell](assets/matlab_simulink_demo.png) |
-
-Verified on MATLAB R2025a with Simulink and Python 3.12: the `GaiaPack` fault scenario (trip, refused
-reset, recovery) and the Simulink demo (SOC 90 % to 26 %, estimate within 0.1 %).
+**The MATLAB / Simulink bridge, the XiLoop plant and the REST API** belong to the Python package
+and live in the archive. They have no C++ counterpart yet.
 
 ---
 
-## Test battery controllers with XiLoop
+## How the C++ is verified
 
-[XiLoop](https://github.com/Alifizz01/XiLoop) verifies controllers against requirements. GAIA ships a
-XiLoop plant (`gaia.xiloop_plant:GaiaCellPlant`: charge current in, cell voltage out), so a plain PID
-with a current limit becomes a **CC-CV charger** that can be verified:
+| Test | What it compares | Size |
+|---|---|---|
+| `model_golden` | every model class against the Python reference on scripted scenarios | 60,480 numbers, 4,904 other values, largest relative difference 8.7e-11 |
+| `sim_golden` | engine, data logger and pack session, every field at every recorded step | 121,274 numbers, 21,826 other values, largest relative difference 2.4e-16 |
+| `cell_reference` | the cell against its Python prototype (to 1e-9 V), the estimators against Python on identical inputs, the stated fit errors, the behaviour of both labs | 271 checks |
+| `app_selftest` | the program without a window: what the views show equals what the libraries return | one check per line |
 
-```bash
-pip install git+https://github.com/Alifizz01/XiLoop
-xiloop run examples/xiloop_cccv/testplan.yaml
-```
-
-```
-Campaign: CC-CV charger on a GAIA NMC cell - PASS
-  [PASS] charge_to_4v1 / REQ-CV-1: overshoot_pct=0.06002 (required <= 0.5)
-  [PASS] charge_to_4v1 / REQ-CV-2: steady_state_error=2.238e-09 (required <= 0.005)
-  [PASS] charge_to_4v1 / REQ-CC-1: peak_command=5 (required <= 5.0)
-```
-
-With aggressive gains (kp 100, ki 20) the loop goes unstable, the "charger" ends up discharging the
-cell, and REQ-CV-2 fails: exactly the kind of bug the requirement exists to catch.
+Random numbers are the one place where C++ and Python cannot agree bit for bit (different
+generators), so the golden runs use zero noise, and the noise itself is checked by its
+statistics.
 
 ---
 
-## Quick start
+## Build and run
 
-GAIA needs **Python 3.9 to 3.12** (PyBaMM does not support 3.13 yet).
-
-```bash
-git clone https://github.com/Alifizz01/GAIA && cd GAIA
-py -3.12 -m venv .venv && .venv\Scripts\activate      # Linux/macOS: python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e ".[studio]"
-
-gaia studio                     # the desktop GUI
-python examples/bms_pack_demo.py     # discharge, overheat, trip, refused reset, recovery
-gaia benchmark --chemistry LFP  # SOC estimator accuracy against PyBaMM
-```
-
-### Python
-
-```python
-from gaia import SimulationEngine, SimulationHardwareInterface
-
-pack = {"cells_in_series": 12, "nominal_capacity": 50.0, "chemistry": "NMC", "initial_soc": 90.0}
-engine = SimulationEngine(SimulationHardwareInterface(pack), pack)
-engine.initialize()
-engine.set_pack_current(50.0)                 # 1C discharge
-samples = engine.run_for(1800)                # simulated time, one sample per second
-print(samples[-1]["soc_estimated"], samples[-1]["soc_true"], samples[-1]["state"])
-
-engine.hardware.set_cell_state(6, {"temperature": 273.15 + 65})   # overheat cell 7
-print(engine.run_for(2)[-1]["faults"])        # ['overtemperature'], contactors open
-```
-
-```python
-from gaia import SimulatorManager             # one electrochemical cell
-sim = SimulatorManager("SPMe", "LFP", 298.15, c_rate=2.0, thermal="lumped")
-sim.run_battery_simulation(1700)
-t, voltage, soc, temperature, current = sim.get_simulation_results()
-```
-
-### REST API
-
-`gaia serve` (or an open Studio) answers on `http://127.0.0.1:8780`; every function in
-[`gaia/api.py`](gaia/api.py) is `POST /api/<name>`:
-
-```bash
-curl -X POST http://127.0.0.1:8780/api/pack_command -H "Content-Type: application/json" -d '{"current": 50}'
-curl -X POST http://127.0.0.1:8780/api/pack_step    -H "Content-Type: application/json" -d '{"seconds": 60}'
-```
-
----
-
-## How it is built
-
-```mermaid
-flowchart TB
-    subgraph CLIENTS[" "]
-        S[GAIA Studio] --- API[REST API]
-        M[MATLAB GaiaPack · Simulink GaiaBMS]
-        X[XiLoop plant]
-        P[Python]
-    end
-    API & M & X & P --> ENG
-    subgraph ENG["gaia"]
-        E[SimulationEngine<br/>simulated or real time] --> C["BMSController<br/>per-cell AEKF · protection · balancing · contactors"]
-        E --> H["SimulationHardwareInterface<br/>per-cell OCV + R0 + RC, lumped thermal"]
-        C <--> H
-        O["OCV tables per chemistry"] --> H & C
-        B["BatteryModel<br/>PyBaMM SPM · SPMe · DFN"] --> O
-    end
-```
-
-The real-time pack uses one equivalent-circuit model per cell, because PyBaMM is too slow to step a
-dozen cells every second; its OCV curve comes from GAIA's own PyBaMM model, so both views share the
-chemistry. The SOC benchmark and the Cell lab use PyBaMM directly.
-
-**Engineering evidence:** 32 tests (cell physics, every protection path, SOC accuracy against PyBaMM,
-REST API, XiLoop integration) on every push, plus the SOC benchmark for all three chemistries in the CI
-summary.
-
-**Honest limits:** parallel cells share current equally (no circulating currents); ageing is a
-capacity-fade injection, not a degradation model; `RealHardwareInterface` is a stub for a future CAN or
-serial connection; the lumped thermal model is one node per cell.
-
-## Repository layout
+Windows with [MSYS2](https://www.msys2.org) (UCRT64 environment):
 
 ```
-gaia/                 the package
-  battery_model.py      PyBaMM cell (SPM / SPMe / DFN, isothermal or lumped thermal)
-  ocv.py                OCV tables per chemistry, generated from PyBaMM (data/)
-  hardware_interface.py simulated pack: per-cell equivalent circuit, contactors, balancing, faults
-  bms_controller.py     state machine, per-cell SOC estimation, protection, balancing
-  soc_estimation.py     Coulomb counting, EKF, adaptive EKF
-  soc_benchmark.py      estimators against electrochemical truth
-  simulation_engine.py  step() / run_for() in simulated time, or a real-time thread
-  api.py, server.py     REST API;  studio/  the desktop GUI
-  matlab_bridge.py      MATLAB-friendly wrapper;  xiloop_plant.py  XiLoop plant
-matlab/               GaiaPack, GaiaBMS (Simulink), demo builder
-examples/             bms_pack_demo.py, xiloop_cccv/ test plan
-tests/                pytest suite
-assets/               logo, figures and screenshots, with the scripts that regenerate them
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
+          mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-qt6-svg mingw-w64-ucrt-x86_64-nlohmann-json
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build
+
+build/app/gaia_studio
 ```
 
-## License
+The libraries build without Qt (`-DGAIA_BUILD_APP=OFF`) with any C++17 compiler; nlohmann/json
+is fetched by CMake if it is not installed. That is what the CI job does on Linux.
 
-MIT · © Muhamad Alif Izzuwan Bin Ibrahim ([github.com/Alifizz01](https://github.com/Alifizz01))
+To get a folder that runs on a Windows machine without MSYS2 (the exe, the Qt and runtime DLLs,
+the data, the licence texts), and a zip of it:
+
+```
+powershell -File tools/package.ps1 -Zip
+```
+
+The script builds, runs the tests, collects every DLL the program imports, and then starts the
+packaged program with a PATH that holds only the Windows folders to prove nothing is missing.
+
+From C++:
+
+```cpp
+#include <gaia/api.hpp>
+
+gaia::PackSession pack;                                    // 12 cells in series, 50 Ah, NMC, 80 % SOC
+pack.pack_command({50.0});                                 // 1C discharge
+gaia::PackState s = pack.pack_state();
+for (int i = 0; i < 3; ++i) s = pack.pack_step({600.0});   // half an hour of simulated time
+// s.soc_true went from 79.46 % to 29.46 %, s.soc_estimated reads the same, s.state is discharging
+
+pack.pack_fault({6, gaia::PackFaultKind::OVERHEAT});       // overheat the cell with index 6
+s = pack.pack_step({2.0});
+// s.state is emergency, s.faults holds overtemperature, both contactors are open, s.pack_current is 0
+```
+
+The screenshots in this README are made by the program itself
+(`powershell -File tools/make_screenshots.ps1`).
+
+## Layout
+
+```
+model/      OCV tables, pack, SOC estimators, protection, balancing, fault injection,
+            the simulated pack hardware, the BMS controller, the fitted cell.
+sim/        simulation engine, data logger, pack session, cell lab, SOC benchmark.
+app/        GAIA Studio (Qt 6 Widgets). draws, never computes battery physics.
+data/       OCV tables, fitted cell parameters, recorded PyBaMM traces.
+reference/  the Python scripts that record PyBaMM and fit the cell.
+tests/      cpp/ the tests, golden/ the reference numbers and the scripts that write them.
+archive/    the Python version, its browser studio and the MATLAB bridge, kept as the reference.
+```
+
+## Honest limits
+
+- Parallel cells share current equally (no circulating currents).
+- Ageing is a capacity-fade injection, not a degradation model.
+- The lumped thermal model is one node per cell. The LFP cell has no thermal model at all,
+  because the PyBaMM parameter set has no thermal data.
+- The fitted NMC and NCA cells do not reach their lower voltage cut-off before 0 % SOC, so a
+  Cell Lab discharge of those stops at the SOC limit and says so.
+- The protection thresholds are fixed defaults (4.25 V, 2.5 V, 100 A discharge, 50 A charge,
+  60 degC) and are not adapted to the chemistry. The Studio shows them read-only.
+- No real hardware interface. The Python version had a placeholder for one; it was not ported.
+- Defects of the Python reference that were ported as they are, so that the comparison stays
+  exact: the CC-CV charge controller returns zero or a discharge current once the cell voltage
+  is at the CV level (`charging_discharging_simulation`), and active balancing assumes 50 Ah
+  cells whatever the pack says. The Studio drives the pack with a commanded current and does
+  not use the charge controller.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). GAIA Studio links Qt 6 dynamically (LGPL-3.0) and uses
+nlohmann/json (MIT). The reference traces were computed with
+[PyBaMM](https://www.pybamm.org) and its parameter sets Chen2020, Prada2013 and NCA_Kim2011.
