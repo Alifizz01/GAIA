@@ -1,0 +1,22 @@
+<RCC><qresource prefix="/">
+<file>app_icon.svg</file>
+<file>icons/clear_runs.svg</file>
+<file>icons/diagnostics.svg</file>
+<file>icons/dock_browser.svg</file>
+<file>icons/dock_inspector.svg</file>
+<file>icons/export.svg</file>
+<file>icons/fit.svg</file>
+<file>icons/inject.svg</file>
+<file>icons/new_pack.svg</file>
+<file>icons/pause.svg</file>
+<file>icons/reference.svg</file>
+<file>icons/reset.svg</file>
+<file>icons/reset_fault.svg</file>
+<file>icons/reset_layout.svg</file>
+<file>icons/run.svg</file>
+<file>icons/scopes.svg</file>
+<file>icons/step.svg</file>
+<file>icons/values.svg</file>
+<file>icons/zoom_in.svg</file>
+<file>icons/zoom_out.svg</file>
+</qresource></RCC>
