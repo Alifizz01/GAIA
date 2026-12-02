@@ -1,0 +1,9 @@
+# Versions used to record data/reference and to fit data/ecm (Python 3.12.0, Windows). Do not upgrade:
+# with PyBaMM 26.11 the results change.
+# make_reference.py needs all of them; fit_ecm.py needs numpy and scipy; tests/test_reference.py needs numpy and pytest.
+pybamm==26.9.0.0
+pybammsolvers==0.10.0
+casadi==3.8.1
+numpy==2.5.3
+scipy==1.18.1
+pytest==9.2.0

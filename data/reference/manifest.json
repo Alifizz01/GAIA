@@ -1,0 +1,722 @@
+{
+ "pybamm_version": "26.9.0.0",
+ "numpy_version": "2.5.3",
+ "parameter_sets": {
+  "NMC": "Chen2020",
+  "LFP": "Prada2013",
+  "NCA": "NCA_Kim2011"
+ },
+ "t_init_k": 298.15,
+ "cutoffs_v": {
+  "NMC": {
+   "v_min": 2.5,
+   "v_max": 4.2
+  },
+  "LFP": {
+   "v_min": 2.0,
+   "v_max": 3.6
+  },
+  "NCA": {
+   "v_min": 2.7,
+   "v_max": 4.2
+  }
+ },
+ "benchmark_conditions": {
+  "duration": 2700.0,
+  "initial_soc_guess": 80.0,
+  "voltage_noise": 0.005,
+  "current_noise": 0.02,
+  "current_offset": 0.01,
+  "seed": 0
+ },
+ "benchmark_rmse_after_10min_pct": {
+  "NMC": {
+   "COULOMB_COUNTING": 21.366499191058846,
+   "KALMAN_FILTER": 14.416650036685363,
+   "AEKF": 14.07688042562438
+  },
+  "LFP": {
+   "COULOMB_COUNTING": 21.378992603407063,
+   "KALMAN_FILTER": 8.420848621579761,
+   "AEKF": 5.928936192678409
+  },
+  "NCA": {
+   "COULOMB_COUNTING": 21.35774065228096,
+   "KALMAN_FILTER": 7.407846688100618,
+   "AEKF": 6.025797088989292
+  }
+ },
+ "ocv_regeneration_max_abs_diff": {
+  "NMC": {
+   "batterymodel_setup": 0.0,
+   "ambient_298p15_setup": 0.0
+  },
+  "LFP": {
+   "batterymodel_setup": 0.0,
+   "ambient_298p15_setup": 0.000256000000000034
+  },
+  "NCA": {
+   "batterymodel_setup": 0.0,
+   "ambient_298p15_setup": 0.0
+  }
+ },
+ "ocv_regeneration_note": "C/25 SPMe pseudo-OCV regenerated into the scratch folder and compared with data/ocv_*.csv (soc [%] and volt [V] columns, largest absolute difference of either). batterymodel_setup = BatteryModel's own setup; ambient_298p15_setup = same with the ambient temperature also 298.15 K (differs only for Prada2013, which has 298 K).",
+ "files": [
+  {
+   "file": "nmc_cc_0p5C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "c756d6c89c8f283f62739bec72e97b55b2a3b88322edd574907961271ebb7998",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 0.5,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "nmc_cc_1C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "885e735a2ea1d81cc9080f147fceb6c4d757a003e1237d04d5332b55b17ca8d7",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 1.0,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "nmc_cc_2C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "69081870d796176a2b9ad19eedfe27a7ffbb3be0637c7eab1194989c0f3b4f0a",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 2.0,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "nmc_cc_1C_thermal.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "cea2134787bc4e8e0d2e88efc86da9bf6fd523390d2e3d582d40100e99eadc13",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "b",
+   "model": "SPMe",
+   "c_rate": 1.0,
+   "thermal": "lumped",
+   "description": "constant-current discharge, lumped thermal model"
+  },
+  {
+   "file": "nmc_cc_2C_thermal.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "91452dcefcb51e8440bf49e1f802939f40c4b8d1169c7b96a993e3e7c7076528",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "b",
+   "model": "SPMe",
+   "c_rate": 2.0,
+   "thermal": "lumped",
+   "description": "constant-current discharge, lumped thermal model"
+  },
+  {
+   "file": "nmc_dfn_1C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "b528650fc89570e175b5cfcef92187abae05734624df58de60342e038be21856",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "c",
+   "model": "DFN",
+   "c_rate": 1.0,
+   "thermal": "isothermal",
+   "description": "DFN overlay, 1C discharge"
+  },
+  {
+   "file": "nmc_pulse_1C.csv",
+   "rows": 14360,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "bd88cfee808d6e7f5f7a7ee9be680038d20b26d09ef0f10a6e6e42dcc65c9695",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "d",
+   "model": "SPMe",
+   "profile": "pulse_1C_6min_rest_20min",
+   "thermal": "isothermal",
+   "description": "1C for 6 min then rest 20 min, repeated until the cut-off, 1 s grid"
+  },
+  {
+   "file": "nmc_charge_0p5C.csv",
+   "rows": 625,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "6266e9687abdc658a8d6d413cd1c48065fe938ab15c96210a25dddead6e6f86b",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "e",
+   "model": "SPMe",
+   "c_rate": -0.5,
+   "thermal": "isothermal",
+   "description": "0.5C charge after a 0.5C discharge and a 3 h rest; t_s starts at the start of the charge, soc_pct starts at the discharged state"
+  },
+  {
+   "file": "nmc_benchmark.csv",
+   "rows": 2700,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k",
+    "meas_current_a",
+    "meas_voltage_v",
+    "est_cc_pct",
+    "est_ekf_pct",
+    "est_aekf_pct"
+   ],
+   "sha256": "a70ee9ba1376b22572412dca841e863bc4ccb8240c6b936bb8bb682d760113c4",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "capacity_ah": 5.0,
+   "pybamm_version": "26.9.0.0",
+   "trace": "f",
+   "model": "SPMe",
+   "profile": "soc_benchmark",
+   "thermal": "isothermal",
+   "description": "gaia.soc_benchmark load_profile(capacity, 2700), truth, noisy measurements (seed 0) and estimator traces (OCV tables from data\\ocv_*.csv)"
+  },
+  {
+   "file": "lfp_cc_0p5C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "a893cce5568d03dfae396a3ad6f2306e52dd7439e4bbfc8b29e164cd4e99e5e1",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 0.5,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "lfp_cc_1C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "5fb30ceac5ac98fc19dcc20ea05bd608ea72c62cb0be22095789a3092fe86083",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 1.0,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "lfp_cc_2C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "416b3d6387ca1f9c466a29b8cca77a3c084a3a3dd39fe24645ca3321d7d8b0d2",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 2.0,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "lfp_dfn_1C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "fac780751c441286fead44f0f623487fb8b742d52f2b2a7648a13128274f8a98",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "c",
+   "model": "DFN",
+   "c_rate": 1.0,
+   "thermal": "isothermal",
+   "description": "DFN overlay, 1C discharge"
+  },
+  {
+   "file": "lfp_pulse_1C.csv",
+   "rows": 12780,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "52f06c82a4098710973f55d9ad94f38cd8d0ab0b04ca5a4db14390acb25dd24c",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "d",
+   "model": "SPMe",
+   "profile": "pulse_1C_6min_rest_20min",
+   "thermal": "isothermal",
+   "description": "1C for 6 min then rest 20 min, repeated until the cut-off, 1 s grid"
+  },
+  {
+   "file": "lfp_charge_0p5C.csv",
+   "rows": 661,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "f520cf08d25b63f7a3127ee0d7792ecef98b835b2b8b32d96ab5bbf91358f659",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "e",
+   "model": "SPMe",
+   "c_rate": -0.5,
+   "thermal": "isothermal",
+   "description": "0.5C charge after a 0.5C discharge and a 3 h rest; t_s starts at the start of the charge, soc_pct starts at the discharged state"
+  },
+  {
+   "file": "lfp_benchmark.csv",
+   "rows": 2700,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k",
+    "meas_current_a",
+    "meas_voltage_v",
+    "est_cc_pct",
+    "est_ekf_pct",
+    "est_aekf_pct"
+   ],
+   "sha256": "15466b67727239b1df7fe1ee6b7a15e06c1403e0d11c8dfd5b1293728486558f",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "capacity_ah": 2.3,
+   "pybamm_version": "26.9.0.0",
+   "trace": "f",
+   "model": "SPMe",
+   "profile": "soc_benchmark",
+   "thermal": "isothermal",
+   "description": "gaia.soc_benchmark load_profile(capacity, 2700), truth, noisy measurements (seed 0) and estimator traces (OCV tables from data\\ocv_*.csv)"
+  },
+  {
+   "file": "nca_cc_0p5C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "38690abc115f04b7befb8b908a464e5b27208bddd5e43a8b393bb6c195649d5d",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 0.5,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "nca_cc_1C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "829246d1f5d5532aa7d76b2928b3a0f29aa177a8214b1ec0f3b858cd3827b7ac",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 1.0,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "nca_cc_2C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "0cfa37895c282554867809cb4bacfece4c68299c5bcc62e88c533b928d6dcc5e",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "a",
+   "model": "SPMe",
+   "c_rate": 2.0,
+   "thermal": "isothermal",
+   "description": "constant-current discharge to the lower cut-off"
+  },
+  {
+   "file": "nca_cc_1C_thermal.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "3ce96c4be71956f92aa51fe84817cac7647ffc2315e86b0c18859f2ea52561e9",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "b",
+   "model": "SPMe",
+   "c_rate": 1.0,
+   "thermal": "lumped",
+   "description": "constant-current discharge, lumped thermal model"
+  },
+  {
+   "file": "nca_cc_2C_thermal.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "447a52c8e1dec3e2f926e88dc51541bfc3b92b0f96d938eda0548e0a08ac61bd",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "b",
+   "model": "SPMe",
+   "c_rate": 2.0,
+   "thermal": "lumped",
+   "description": "constant-current discharge, lumped thermal model"
+  },
+  {
+   "file": "nca_dfn_1C_iso.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "6c954db719126928561566fc3d62c2c6c7aa084f4c7eb68fb50d7e3292b7a7f9",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "c",
+   "model": "DFN",
+   "c_rate": 1.0,
+   "thermal": "isothermal",
+   "description": "DFN overlay, 1C discharge"
+  },
+  {
+   "file": "nca_pulse_1C.csv",
+   "rows": 14357,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "5ca26c490f3f1938c4d17af4b34608aca777ccbb6685a2b05c30be8e957db187",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "d",
+   "model": "SPMe",
+   "profile": "pulse_1C_6min_rest_20min",
+   "thermal": "isothermal",
+   "description": "1C for 6 min then rest 20 min, repeated until the cut-off, 1 s grid"
+  },
+  {
+   "file": "nca_charge_0p5C.csv",
+   "rows": 793,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k"
+   ],
+   "sha256": "96805a2f591155e59ece076053abc76f044c38129f987659d864d6b47e94a4aa",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "e",
+   "model": "SPMe",
+   "c_rate": -0.5,
+   "thermal": "isothermal",
+   "description": "0.5C charge after a 0.5C discharge and a 3 h rest; t_s starts at the start of the charge, soc_pct starts at the discharged state"
+  },
+  {
+   "file": "nca_benchmark.csv",
+   "rows": 2700,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct",
+    "temperature_k",
+    "meas_current_a",
+    "meas_voltage_v",
+    "est_cc_pct",
+    "est_ekf_pct",
+    "est_aekf_pct"
+   ],
+   "sha256": "1a23b08e8469b515c90c70ec8934afd9db2fa38f42147f5505cf99d034b718b4",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "capacity_ah": 0.43,
+   "pybamm_version": "26.9.0.0",
+   "trace": "f",
+   "model": "SPMe",
+   "profile": "soc_benchmark",
+   "thermal": "isothermal",
+   "description": "gaia.soc_benchmark load_profile(capacity, 2700), truth, noisy measurements (seed 0) and estimator traces (OCV tables from data\\ocv_*.csv)"
+  }
+ ],
+ "skipped": [
+  {
+   "chemistry": "LFP",
+   "trace": "cc_1C_thermal",
+   "reason": "KeyError: \"Parameter 'Negative current collector thickness [m]' not found. 'Negative current collector thickness [m]' not found."
+  },
+  {
+   "chemistry": "LFP",
+   "trace": "cc_2C_thermal",
+   "reason": "KeyError: \"Parameter 'Negative current collector thickness [m]' not found. 'Negative current collector thickness [m]' not found."
+  }
+ ],
+ "ecm_files": [
+  {
+   "file": "nmc_ecm_benchmark.csv",
+   "rows": 2700,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct"
+   ],
+   "sha256": "b32e6dbf0a53f3b3cdbbfe352009f1b38dec006e7ab63cd7709f6b5ad1212859",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "trace": "ecm",
+   "model": "ECM prototype (reference/ecm.py)",
+   "capacity_ah": 5.0,
+   "description": "ECM prototype on the benchmark load, input = nmc_benchmark.csv, parameters = data/ecm/nmc.json"
+  },
+  {
+   "file": "nmc_ecm_1c.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct"
+   ],
+   "sha256": "bd41efc9608719f942ac39fda937c6c182d817d2da988921a30d9dfab5b23b05",
+   "chemistry": "NMC",
+   "parameter_set": "Chen2020",
+   "trace": "ecm",
+   "model": "ECM prototype (reference/ecm.py)",
+   "capacity_ah": 5.0,
+   "description": "ECM prototype on the 1C discharge, input = nmc_cc_1C_iso.csv, parameters = data/ecm/nmc.json"
+  },
+  {
+   "file": "lfp_ecm_benchmark.csv",
+   "rows": 2700,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct"
+   ],
+   "sha256": "f41c331ad49eaeddd2a04eae9a9e2d2340a9605a8b755f133ca710824a2dbffc",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "trace": "ecm",
+   "model": "ECM prototype (reference/ecm.py)",
+   "capacity_ah": 2.3,
+   "description": "ECM prototype on the benchmark load, input = lfp_benchmark.csv, parameters = data/ecm/lfp.json"
+  },
+  {
+   "file": "lfp_ecm_1c.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct"
+   ],
+   "sha256": "12083361e7399628a86488052471a332eedd654b6dffb451c1197228acad1e4f",
+   "chemistry": "LFP",
+   "parameter_set": "Prada2013",
+   "trace": "ecm",
+   "model": "ECM prototype (reference/ecm.py)",
+   "capacity_ah": 2.3,
+   "description": "ECM prototype on the 1C discharge, input = lfp_cc_1C_iso.csv, parameters = data/ecm/lfp.json"
+  },
+  {
+   "file": "nca_ecm_benchmark.csv",
+   "rows": 2700,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct"
+   ],
+   "sha256": "7829bd5b764fa6535e67bfd04ed1a31abfd2f5183c52edddb68fcb421dceb84e",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "trace": "ecm",
+   "model": "ECM prototype (reference/ecm.py)",
+   "capacity_ah": 0.43,
+   "description": "ECM prototype on the benchmark load, input = nca_benchmark.csv, parameters = data/ecm/nca.json"
+  },
+  {
+   "file": "nca_ecm_1c.csv",
+   "rows": 1000,
+   "columns": [
+    "t_s",
+    "current_a",
+    "voltage_v",
+    "soc_pct"
+   ],
+   "sha256": "d956ddae10f2e935a817d282a450e5f9081402e6bfc1ef0536eeaf5f2eedffa2",
+   "chemistry": "NCA",
+   "parameter_set": "NCA_Kim2011",
+   "trace": "ecm",
+   "model": "ECM prototype (reference/ecm.py)",
+   "capacity_ah": 0.43,
+   "description": "ECM prototype on the 1C discharge, input = nca_cc_1C_iso.csv, parameters = data/ecm/nca.json"
+  }
+ ]
+}
